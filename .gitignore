@@ -70,6 +70,8 @@
 !/docs/releases/release-1.0.8.md
 !/docs/releases/release-1.0.9.md
 !/docs/releases/release-1.0.10.md
+!/docs/releases/release-1.0.12.md
+!/docs/development/douyin-integration.md
 !/docs/development/ONLINE.md
 !/docs/releases/README.md
 !/docs/marketing/README.md
@@ -140,6 +142,8 @@
 !/tests/test_repository_hygiene.py
 !/tests/collector/
 /tests/collector/*
+!/tests/collector/test_douyin.cjs
+!/tests/collector/test_douyin.py
 !/tests/collector/test_bili_resolver.py
 !/tests/collector/test_public_tracks.py
 !/tests/collector/test_worker_formats.py

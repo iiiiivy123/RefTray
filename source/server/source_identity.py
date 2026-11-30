@@ -2,6 +2,17 @@
 import re
 from urllib.parse import urlsplit, parse_qs
 
+def douyin_source(value):
+    """One work across note/video/share/modal URLs; no network or short-link guessing."""
+    u = urlsplit(value)
+    if u.scheme != 'https' or u.username or u.password or u.port not in (None, 443): return None
+    if u.hostname not in ('douyin.com','www.douyin.com','m.douyin.com','iesdouyin.com','www.iesdouyin.com'): return None
+    path = re.fullmatch(r'/(?:share/)?(?:video|note|slides)/(\d{10,22})/?', u.path)
+    modal = parse_qs(u.query, keep_blank_values=True).get('modal_id', [])
+    if len(modal) > 1 or modal and not re.fullmatch(r'\d{10,22}', modal[0]): return None
+    identity = modal[0] if modal else path[1] if path else None
+    return 'https://www.douyin.com/video/' + identity if identity else None
+
 def canonical(value):
     u = urlsplit(value)
     if u.scheme != 'https' or u.username or u.password or u.port not in (None,443):

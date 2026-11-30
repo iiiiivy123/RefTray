@@ -75,6 +75,7 @@ def _trusted_cover(url, canonical):
         (('x.com', 'twitter.com'), ('twimg.com',)),
         (('instagram.com',), ('cdninstagram.com', 'fbcdn.net')),
         (('artstation.com',), ('artstation.com',)),
+        (('douyin.com', 'iesdouyin.com'), ('douyinpic.com', 'douyinstatic.com', 'byteimg.com')),
     )
     matches = lambda value, domains: any(value == d or value.endswith('.' + d) for d in domains)
     return (target.scheme == 'https' and not target.username and not target.password

@@ -8,6 +8,7 @@ class CaptureOptions(CaptureDefaults):
     destination: str | None = Field(default=None, max_length=4096)
     md_only: bool = False
     output_format: Literal['original', 'audio'] = 'original'
+    audio_source: Literal['soundtrack', 'music'] = 'soundtrack'
     subtitle_mode: Literal['none', 'with_video', 'only'] = 'none'
     subtitle_language: Literal['auto', 'zh', 'en', 'ja', 'ko'] = 'auto'
     video_quality: Literal['best', '1080', '720', '480'] = 'best'

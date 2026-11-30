@@ -7,11 +7,13 @@ PLATFORM_CDNS = {
     'bilibili': ('bilivideo.com', 'bilivideo.cn'),
     'youtube': ('googlevideo.com',),
     'x': ('twimg.com',),
+    'douyin': ('douyinvod.com', 'douyinpic.com', 'douyinstatic.com', 'byteimg.com',
+               'bytecdn.cn', 'douyin.com', 'iesdouyin.com', 'amemv.com', 'snssdk.com'),
 }
 FILE_CDNS = ('artstation.com', 'xhscdn.com', 'xhscdn.net', 'xiaohongshu.com',
              'pinimg.com', 'hbimg.com', 'huaban.com', 'video.twimg.com',
              'cdninstagram.com', 'fbcdn.net', 'weibocdn.com', 'sinaimg.cn',
-             *PLATFORM_CDNS['bilibili'], *PLATFORM_CDNS['youtube'])
+             *PLATFORM_CDNS['bilibili'], *PLATFORM_CDNS['youtube'], *PLATFORM_CDNS['douyin'])
 
 
 def host_matches(host, domains):

@@ -219,3 +219,7 @@ B 站分 P 选集可直接传当前视频链接，使用 `reftray_capture_batch`
 本地视频加工返回 `kind: local`，可查询进度或停止。原有单篇图片任务只支持停止；暂停和继续使用 Chrome 采集任务。
 
 保留平时访问网站所用的代理设置。MCP 与后台在本机通信，下载使用现有网络配置。
+
+## 1.0.12 候选：抖音音频
+
+使用 `reftray_capture_browser`，传入具体作品或分享短链接、`mode="video"`、`scope="single"`；`options` 中设 `output_format="audio"`，并用 `audio_source="music"` 保存帖子配乐，或 `audio_source="soundtrack"` 提取视频声音。默认不转写字幕。图集用 `mode="images"`；图片 OCR 用 `mode="text"` 和 `options.ocr_enabled=true`。先安装并重载同版候选扩展后才能使用；正式 1.0.11 尚未提供此适配。

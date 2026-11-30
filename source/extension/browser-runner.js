@@ -4,6 +4,7 @@ const BrowserRunner=(()=>{
  let receiving=false,heartbeat=null,beating=false,health,client,active=null;
  const identity=value=>{
   const u=new URL(value),host=u.hostname.toLowerCase().replace(/^www\./,'');
+  const douyin=globalThis.CollectorDouyinIdentity?.identity(value);if(douyin)return 'douyin:'+douyin.id;
   if(['x.com','twitter.com','mobile.twitter.com'].includes(host)&&/\/status\/(\d+)/.test(u.pathname))return 'x:'+u.pathname.match(/\/status\/(\d+)/)[1];
   if(host==='huaban.com'&&/^\/(?:discovery\/)?boards\/\d+\/?$/.test(u.pathname))return 'huaban-board:'+u.pathname.match(/boards\/(\d+)/)[1];
   // Bilibili adds referral tags after navigation; keep the video path and P intact.
@@ -66,7 +67,7 @@ const BrowserRunner=(()=>{
   // Before the first response Chrome can expose only pendingUrl. Use it only
   // for this verified image fallback, never as proof that the DOM is ready.
   if(publicPinFallback&&!/^https?:/.test(tab.url||'')&&tab.pendingUrl)tab={...tab,url:tab.pendingUrl};
-  if(identity(tab.url)!==wanted)throw new Error('网页跳转到登录或其他页面，请在 Chrome 完成登录后重试');
+  if(identity(tab.url)!==wanted&&!(globalThis.CollectorDouyinIdentity?.shortLink(url)&&globalThis.CollectorDouyinIdentity.identity(tab.url)))throw new Error('网页跳转到登录或其他页面，请在 Chrome 完成登录后重试');
   return {...tab,publicPinFallback};
  }
  async function receive(){

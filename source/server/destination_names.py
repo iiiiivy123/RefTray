@@ -8,6 +8,9 @@ def safe(value):
 
 def source_key(url):
     u = urlsplit(url)
+    from .source_identity import douyin_source
+    douyin = douyin_source(url)
+    if douyin: return douyin
     if u.hostname in ('youtube.com','www.youtube.com','m.youtube.com','youtu.be'):
         from .source_identity import canonical
         return canonical(url)[0]
@@ -34,5 +37,6 @@ def source_key(url):
 
 def platform_name(url):
     host=urlsplit(url).hostname or ''
+    if host in ('douyin.com','www.douyin.com','m.douyin.com','iesdouyin.com','www.iesdouyin.com'):return '抖音'
     if host in ('youtube.com','www.youtube.com','m.youtube.com','youtu.be'):return 'YouTube'
     return next((name for domain,name in [('artstation.com','ArtStation'),('bilibili.com','B站'),('xiaohongshu.com','小红书'),('pinterest.com','Pinterest'),('pinterest.cn','Pinterest'),('instagram.com','Instagram'),('x.com','X'),('twitter.com','X'),('huaban.com','花瓣'),('weibo.com','微博'),('weibo.cn','微博')] if host==domain or host.endswith('.'+domain)),'其他网页')

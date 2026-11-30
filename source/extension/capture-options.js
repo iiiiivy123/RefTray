@@ -61,16 +61,19 @@ const CaptureOptions=(()=>{
     return '点击保存时识别内容';
   }
   function quick(defaults,site,preview,choice='auto',floating={video_output:'original'}){
-    if(!['auto','images','text','plain','video'].includes(choice))throw new Error('无效的本次保存选项');
-    if(preview?.state!=='ready'||preview.warning)throw new Error(preview?.reason||preview?.warning||'正文仍在加载，请稍后保存');
+    if(!['auto','images','text','plain','video','audio','music'].includes(choice))throw new Error('无效的本次保存选项');
+    if(preview?.state!=='ready'||preview.warning&&!(choice==='music'&&site.site==='抖音'&&preview.has_music))throw new Error(preview?.reason||preview?.warning||'正文仍在加载，请稍后保存');
     const pictures=preview.images>0||preview.gifs>0;
     const video=preview.videos>0||preview.has_video&&!preview.gifs;
+    if(choice==='music'&&(site.site!=='抖音'||!preview.has_music))throw new Error('没有取得当前作品的配乐地址；未改为下载视频声音');
     let kind=choice;
+    if(['audio','music'].includes(choice))kind='video';
     if(kind==='auto')kind=defaults.md_only?'plain':site.mode==='text'?'text':site.mode==='video'||preview.kind==='video'?'video':pictures?(defaults.collection_mode==='text'?'text':'images'):preview.has_text?'plain':null;
-    if(!kind||kind==='plain'&&!preview.has_text||kind==='images'&&!pictures||kind==='video'&&!video||kind==='text'&&!pictures&&!preview.has_text)throw new Error('尚未确认所选内容，请等正文加载后重试');
+    if(!kind||kind==='plain'&&!preview.has_text||kind==='images'&&!pictures||kind==='video'&&!video&&choice!=='music'||kind==='text'&&!pictures&&!preview.has_text)throw new Error('尚未确认所选内容，请等正文加载后重试');
     const output=videoOutput(floating);
     const d={...defaults,destination:null,capture_scope:'single',md_only:kind==='plain',subtitle_mode:'none',output_format:'original'};
     if(kind==='video')Object.assign(d,{video_action:output==='frames'?'frames':'save',subtitle_mode:output==='subtitles'?'with_video':output==='text'?'only':'none',output_format:output==='audio'?'audio':'original'});
+    if(['audio','music'].includes(choice))Object.assign(d,{video_action:'save',subtitle_mode:'none',output_format:'audio',audio_source:choice==='music'?'music':'soundtrack'});
     if(choice==='images')Object.assign(d,{include_images:true,include_comments:false,video_action:'skip'});
     if(choice==='text')d.include_images=true;
     const options=browser({mode:kind,scope:'single',options:d});

@@ -34,4 +34,5 @@ def key(value):
         media = [identity(value.url), identity(value.audio_url)]
     scope = value.list_url if value.capture_scope == 'batch' else None
     return ('collector-list:' + scope + ':' if scope else '') + 'collector-output-v1:' + json.dumps([source_id(value.canonical_url), media, value.quality,
-                value.output_format, value.trim_start, value.trim_end], sort_keys=True)
+                value.output_format, value.trim_start, value.trim_end,
+                *(['music-original-v1', value.music_id] if getattr(value, 'audio_source', 'soundtrack') == 'music' else [])], sort_keys=True)

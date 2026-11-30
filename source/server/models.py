@@ -169,6 +169,10 @@ class DirectoryRequest(BaseModel):
 
 
 class VideoDownloadRequest(CollectRequest):
+    audio_source: Literal['soundtrack', 'music'] = 'soundtrack'
+    music_id: str = Field(default='', max_length=30)
+    music_title: str = Field(default='', max_length=300)
+    music_author: str = Field(default='', max_length=200)
     cover_url: str | None = Field(default=None, max_length=4096)
     resolver_warning: str = Field(default='', max_length=500)
     resolver_id: str | None = Field(default=None, max_length=100)

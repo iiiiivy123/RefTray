@@ -41,7 +41,7 @@ def attach(app, authorize, origins, catalog, release, stop_child):
 
     def clean_url(url):
         p = urlsplit(url)
-        query = '&'.join(x for x in p.query.split('&') if x.split('=')[0] in ('p', 'v', 'list'))
+        query = '&'.join(x for x in p.query.split('&') if x.split('=')[0] in ('p', 'v', 'list', 'modal_id'))
         return urlunsplit((p.scheme, p.netloc, p.path, query, ''))
 
     def persist(item, **updates):

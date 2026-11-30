@@ -250,6 +250,14 @@ async function downloadApi(port, token, path, body) {
 
 async function videoSource(tab,options,allMedia=false) {
   let resolverWarning='';
+  if(/(^|\.)(douyin\.com|iesdouyin\.com)$/.test(new URL(tab.url).hostname)){
+    const payload=await readPagePayload(tab.id,options,tab);
+    const music=options.output_format==='audio'&&options.audio_source==='music';
+    const source=music?payload._music:payload._media?.find(m=>m.kind==='video');
+    if(!source)throw new Error(music?'没有取得当前抖音作品的配乐地址；未改为下载视频声音':'当前抖音作品没有可下载的视频；图集请选图片或帖子配乐');
+    const selected={...source,audio_source:music?'music':'soundtrack'};
+    return allMedia?[selected]:selected;
+  }
   if(/(^|\.)artstation\.com$/.test(new URL(tab.url).hostname)){
     let selected=options.source;
     if(!selected){
@@ -823,6 +831,7 @@ async function previewCollection(tabId,url,owned=false){
   const hasVideo=videos.size>0||Boolean(payload.has_video&&(!gifs.size||payload.video_count>0));
   const warning=payload._preflightIssue||(payload.pinterest_motion&&!payload.has_video&&!photos.size&&!gifs.size?'当前 Pin 的动态内容仍在加载，请打开正文媒体后重试':'');
   return {url,state:'ready',images:photos.size,gifs:gifs.size,has_text:Boolean(payload.body_text?.trim()),warning,
+    has_music:Boolean(payload._music),
     videos:videos.size||(Number.isInteger(payload.video_count)?payload.video_count:!hasVideo?0:null),has_video:hasVideo,
     kind:photos.size||gifs.size?'images':hasVideo?'video':'plain'};
   });
@@ -921,4 +930,4 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   return true;
 });
 
-if(typeof importScripts==='function')importScripts('browser-runner.js','pinterest-identity.js','site-panel.js','full-page-capture.js','web-permissions.js','web-actions-worker.js');
+if(typeof importScripts==='function')importScripts('douyin-identity.js','browser-runner.js','pinterest-identity.js','site-panel.js','full-page-capture.js','web-permissions.js','web-actions-worker.js');

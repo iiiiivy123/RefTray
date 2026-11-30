@@ -5,7 +5,7 @@ const guarded=fn=>async(...args)=>{try{await fn(...args);}catch(e){error(e);}};
 const isVideo=()=>['video','audio'].includes(q('#collection-mode').value);
 const isSnapshot=()=>q('#collection-mode').value==='snapshot';
 let snapshotPending=false;
-const isAudio=()=>isVideo()&&(q('#subtitle-mode').value==='audio');
+const isAudio=()=>q('#collection-mode').value==='audio'||isVideo()&&q('#subtitle-mode').value==='audio';
 const isCover=()=>isVideo()&&q('#subtitle-mode').value==='cover';
 let modePreferences={},defaultsGeneration=0,manualSelection=0;
 function showSecondary(value){secondary=false;q('#advanced-options').open=value;render();if(value)q('#frame-options').scrollIntoView({block:'nearest'});}
@@ -14,7 +14,7 @@ function render(){
  const snapshot=isSnapshot();q('#task-options').classList.toggle('snapshot-mode',snapshot);q('#snapshot-help').hidden=!snapshot;
  if(!snapshot&&!resumeOptions&&site.mode==='video'&&!isVideo())q('#collection-mode').value='video';
  if(!resumeOptions&&site.mode==='text'&&isVideo())q('#collection-mode').value='text';
- for(const option of q('#collection-mode').options){option.disabled=option.value==='snapshot'?Boolean(resumeOptions):site.mode==='video'?!['video','audio'].includes(option.value):site.mode==='text'&&['video','audio'].includes(option.value);option.hidden=option.disabled;}
+ for(const option of q('#collection-mode').options){option.disabled=option.value==='snapshot'?Boolean(resumeOptions):site.mode==='video'?!['video','audio'].includes(option.value):site.mode==='text'&&['video','audio'].includes(option.value);if(option.value==='audio'&&site.site!=='抖音')option.disabled=true;option.hidden=option.disabled;}
  const video=isVideo(),plain=q('#collection-mode').value==='plain',text=plain||q('#collection-mode').value==='text';
  if(isAudio())videoMode='download';
  if(video&&q('#subtitle-mode').value==='only')videoMode='download';
@@ -64,7 +64,7 @@ function render(){
  q('#start').textContent=t(secondary?'返回采集':resumeOptions?'继续未完成任务':video?(bulk?'扫描视频并估算大小':videoMode==='video'?'仅抽帧':'检查视频并估算大小'):'开始采集');
  if(isCover()&&!active)q('#start').textContent=t('保存封面');
  if(plain)q('#mode-help').textContent=t('只保存 MD；不下载图片、视频或识别图片文字');
- if(isAudio())q('#mode-help').textContent='只提取音频（M4A），不生成字幕或 MD。';
+ if(isAudio())q('#mode-help').textContent=site.site==='抖音'&&q('#audio-source').value==='music'?'保存帖子配乐，原 MP3 不重编码。':'只提取音频（M4A），不生成字幕或 MD。';
  if(isAudio()&&!active)q('#start').textContent=secondary?'返回采集':resumeOptions?'继续未完成任务':'检查音轨并估算大小';
  const kind=plain?t('纯文字 · Markdown'):video?t(videoMode==='download'?'视频':videoMode==='video'?'仅抽帧':'视频抽帧'):t(text?'图文笔记':'图片');
  const summary=[bulk?t('批量保存'):t('保存此页'),isAudio()?'音频':kind,...(bulk?[q('#batch-limit').value+' '+t(video?'个视频':'篇')]:[])].join(' · ');
@@ -78,6 +78,8 @@ function render(){
  q('#destination-label').textContent=t(q('#task-destination').value.trim()?'仅本次另存':'使用默认目录');
  q('#recovery').hidden=active||!checkpoint||checkpoint.completed;q('#resume-help').hidden=!resumeOptions;q('#resume-task').disabled=active;
  CaptureLayout.paint({video,plain,text,bulk,audio:isAudio(),cover:isCover(),frames:videoMode==='download-frames',site:site.site});
+ q('#audio-source-row').hidden=q('#audio-source-help').hidden=site.site!=='抖音'||!isAudio();
+ if(q('#collection-mode').value==='audio')q('#subtitle-row').hidden=true;
  q('#choose-folder').disabled=Boolean(resumeOptions)||snapshot;
  if(snapshot){q('#start').textContent=t('保存整页长截图');q('#summary').textContent=t('完整网页 PNG + 原网址');q('#save-path').textContent=defaultPath;q('#save-path').title=defaultPath;q('#default-path').hidden=true;}
  if(snapshotPending||snapshotActive){q('#controls').hidden=true;q('#reset').hidden=true;}
@@ -107,7 +109,7 @@ function options(){
  if(bulk&&site.collection&&skip_posts>=site.collectionCount)throw new Error('起始视频超出当前合集范围');
  if([min_duration,max_duration].some(n=>!Number.isFinite(n)||n<0||n>86400)||max_duration&&min_duration>max_duration)throw new Error('时长范围请填写0–86400秒，最短不能大于最长');
  const comment_limit=Number(q('#comment-limit').value);if(!Number.isInteger(comment_limit)||comment_limit<1||comment_limit>100)throw new Error('评论条数请填写1–100');
- return Hub.options({...defaults,include_replies:q('#include-replies').checked&&['小红书','Instagram'].includes(site.site),comment_limit,max_video_mb,min_free_mb:0,skip_posts,min_duration,max_duration,max_images:defaults.max_images||0,output_format:isAudio()?'audio':'original',trim_start,trim_end,skip_gifs:q('#skip-gifs').checked,video_quality:['B站','YouTube'].includes(site.site)?q('#video-quality').value:'best',subtitle_language:'auto',subtitle_mode:isAudio()||isCover()?'none':video?q('#subtitle-mode').value:'none',md_only:plain,collection_mode:plain?'text':video?'images':q('#collection-mode').value,video_only:video&&bulk,limit,video_action:video?(videoMode==='download'?'save':'frames'):attachment,capture_scope:bulk?'batch':'single',capture_kind:plain?'text':video?'video':q('#collection-mode').value,duplicate_policy:requestedPolicy||defaults.duplicate_policy||'fill',include_images:!video&&!plain,include_comments:textModeComments(video,plain),plain_comments:q('#plain-comments').checked,ocr_enabled:q('#collection-mode').value==='text'&&q('#ocr-enabled').checked,strategy:q('#video-strategy').value,interval,destination:q('#task-destination').value.trim()||null,resume:false});
+ return Hub.options({...defaults,include_replies:q('#include-replies').checked&&['小红书','Instagram'].includes(site.site),comment_limit,max_video_mb,min_free_mb:0,skip_posts,min_duration,max_duration,max_images:defaults.max_images||0,output_format:isAudio()?'audio':'original',audio_source:isAudio()&&site.site==='抖音'?q('#audio-source').value:'soundtrack',trim_start,trim_end,skip_gifs:q('#skip-gifs').checked,video_quality:['B站','YouTube'].includes(site.site)?q('#video-quality').value:'best',subtitle_language:'auto',subtitle_mode:isAudio()||isCover()?'none':video?q('#subtitle-mode').value:'none',md_only:plain,collection_mode:plain?'text':video?'images':q('#collection-mode').value,video_only:video&&bulk,limit,video_action:video?(videoMode==='download'?'save':'frames'):attachment,capture_scope:bulk?'batch':'single',capture_kind:plain?'text':video?'video':q('#collection-mode').value,duplicate_policy:requestedPolicy||defaults.duplicate_policy||'fill',include_images:!video&&!plain,include_comments:textModeComments(video,plain),plain_comments:q('#plain-comments').checked,ocr_enabled:q('#collection-mode').value==='text'&&q('#ocr-enabled').checked,strategy:q('#video-strategy').value,interval,destination:q('#task-destination').value.trim()||null,resume:false});
 }
 async function start(coverOnly=isCover()){
  if(!ready||active||q('#start').disabled)return;const now=await chrome.tabs.get(currentTab.id);if(now.url!==currentTab.url)throw new Error('页面已切换，请重新打开采集弹窗后开始');
@@ -166,7 +168,8 @@ function showOptions(d){
  q('#subtitle-language').value='auto';q('#skip-gifs').checked=Boolean(d.skip_gifs);q('#video-quality').value=d.video_quality||'best';
  for(const [id,key]of [['collection-mode','collection_mode'],['batch-limit','limit'],['duplicate-policy','duplicate_policy'],['video-strategy','strategy'],['video-interval','interval']])q('#'+id).value=(key==='duplicate_policy'&&d[key]==='skip'&&!resumeOptions)?'fill':d[key]??defaults[key];
  if(d.video_only)q('#collection-mode').value='video';
- if(d.output_format==='audio'){q('#subtitle-mode').value='audio';q('#collection-mode').value='video';}
+ q('#audio-source').value=d.audio_source||'music';
+ if(d.output_format==='audio'){q('#subtitle-mode').value='audio';q('#collection-mode').value=site?.site==='抖音'?'audio':'video';}
  if(d.md_only)q('#collection-mode').value='plain';
  q('#comment-limit').value=(resumeOptions?d.comment_limit:defaults.comment_limit)??10;q('#include-replies').checked=Boolean(resumeOptions?d.include_replies:defaults.include_replies);
  q('#plain-comments').checked=Boolean(d.plain_comments??(d.md_only&&d.include_comments));
@@ -179,7 +182,7 @@ q('#task-options').addEventListener('change',guarded(async event=>{
  if(event.target.id==='collection-mode'){manualSelection++;
    const kind=event.target.value;if(kind!=='snapshot')showOptions({...CaptureOptions.resolve({defaults,modePreferences,mode:kind,generation:defaultsGeneration}),destination:q('#task-destination').value});q('#collection-mode').value=kind;
  }
- if(event.target.id==='subtitle-mode'&&isAudio())videoMode='download';
+ if(event.target.id==='subtitle-mode'&&isAudio()){videoMode='download';q('#audio-source').value='soundtrack';}
  if(event.target.id==='auto-frames')videoMode=event.target.checked?'download-frames':'download';
  render();if(ready&&!resumeOptions)await remember();
 }));q('#start').onclick=guarded(()=>start());

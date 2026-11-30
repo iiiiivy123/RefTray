@@ -12,6 +12,9 @@ from urllib.parse import urlsplit
 def source_id(value):
     u = urlsplit(value)
     host = (u.hostname or '').lower()
+    from .source_identity import douyin_source
+    douyin = douyin_source(value)
+    if douyin: return 'douyin:' + douyin.rsplit('/', 1)[1]
     if host in ('youtube.com','www.youtube.com','m.youtube.com','youtu.be'):
         from .source_identity import canonical
         return canonical(value)[0]
@@ -194,7 +197,7 @@ class Catalog:
         parts = Path(item['directory']).parts
         item['category'] = item['coverage'].get('category') or ('batch' if any(p in ('批量','图片批量','图文批量','作者采集','画板采集') for p in parts) else 'video' if item['coverage'].get('videos') and not item['coverage'].get('text') and not item['coverage'].get('images') else item['mode'])
         host = urlsplit(item['url']).hostname or ''
-        item['platform'] = next((name for domain,name in [('artstation.com','ArtStation'),('bilibili.com','B站'),('xiaohongshu.com','小红书'),('twitter.com','X'),('x.com','X'),('instagram.com','Instagram'),('pinterest.com','Pinterest'),('pinterest.cn','Pinterest'),('huaban.com','花瓣')] if host == domain or host.endswith('.'+domain)), '其他网页')
+        item['platform'] = next((name for domain,name in [('douyin.com','抖音'),('iesdouyin.com','抖音'),('artstation.com','ArtStation'),('bilibili.com','B站'),('xiaohongshu.com','小红书'),('twitter.com','X'),('x.com','X'),('instagram.com','Instagram'),('pinterest.com','Pinterest'),('pinterest.cn','Pinterest'),('huaban.com','花瓣')] if host == domain or host.endswith('.'+domain)), '其他网页')
         if host in ('youtube.com','www.youtube.com','m.youtube.com','youtu.be'):item['platform']='YouTube'
         return {k: item[k] for k in ('category', 'platform')}
 

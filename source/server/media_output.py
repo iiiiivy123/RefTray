@@ -26,6 +26,15 @@ def conversion_component(required=()):
     return executable
 
 
+def validate_original_audio(source, checkpoint):
+    """Decode the complete original with the bundled audio worker; do not transcode it."""
+    decoder = Path(__file__).resolve().parents[1] / 'speech-tools/audio/speech-audio.exe'
+    executable = str(decoder) if decoder.is_file() else conversion_component()
+    bilibili_media.run_local([executable, '-nostdin', '-v', 'error', '-xerror', '-err_detect', 'explode',
+        '-y', '-protocol_whitelist', 'file', '-i', str(source), '-map', '0:a:0', '-vn',
+        '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-f', 'wav', os.devnull], checkpoint, timeout=1800)
+
+
 def transform(source, target, value, checkpoint, progress=None):
     info = bilibili_media.inspect(source)
     duration = float(info.get('format', {}).get('duration', 0))

@@ -37,6 +37,8 @@ def source_headers(url):
     headers = {'User-Agent': 'Mozilla/5.0'}
     if host_matches(host, PLATFORM_CDNS['bilibili']):
         headers['Referer'] = 'https://www.bilibili.com/'
+    if host_matches(host, PLATFORM_CDNS['douyin']):
+        headers['Referer'] = 'https://www.douyin.com/'
     return headers
 
 def run_local(command, checkpoint, timeout=120, progress=None):

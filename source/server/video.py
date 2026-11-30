@@ -36,6 +36,17 @@ def video_type(data):
     raise ValueError('返回内容不是 MP4/WebM 视频，可能是验证页面或分段流；未保存为视频')
 
 
+def audio_type(data):
+    # Accept audio containers only for an explicit audio task; the local decoder validates the full file.
+    if data.startswith(b'ID3') or len(data) >= 3 and data[0] == 0xff and data[1] & 0xe0 == 0xe0 and data[1] & 0x06:
+        return '.mp3', 'audio/mpeg'
+    if len(data) >= 2 and data[0] == 0xff and data[1] & 0xf6 == 0xf0:
+        return '.aac', 'audio/aac'
+    if data.startswith(b'fLaC'): return '.flac', 'audio/flac'
+    if data.startswith(b'OggS'): return '.ogg', 'audio/ogg'
+    return video_type(data)
+
+
 def file_digest(path, checkpoint):
     digest = hashlib.sha256()
     with path.open('rb') as stream:
@@ -126,6 +137,10 @@ class VideoDownloads:
         saved_path = None
         created_directories = []
         try:
+            if value.audio_source == 'music':
+                from .source_identity import douyin_source
+                if value.output_format != 'audio' or not douyin_source(value.canonical_url) or not host_matches(urlsplit(value.url).hostname, PLATFORM_CDNS['douyin']):
+                    raise ValueError('帖子配乐必须绑定当前抖音作品，并选择音频格式')
             resolved = value.media_kind == 'resolved'
             if resolved and (not value.resolver_id or value.audio_url):
                 raise ValueError('成熟下载器缺少有效预检记录')
@@ -225,7 +240,7 @@ class VideoDownloads:
                 urls=candidates(url,value.backup_urls,platform)
                 open_source=lambda source:opener.open(Request(source,headers=bilibili_media.source_headers(source)),timeout=12)
             def sniff(chunk):
-                return ('.gif','image/gif') if value.output_format=='gif' and chunk.startswith((b'GIF87a',b'GIF89a')) else video_type(chunk)
+                return ('.gif','image/gif') if value.output_format=='gif' and chunk.startswith((b'GIF87a',b'GIF89a')) else audio_type(chunk) if value.output_format=='audio' else video_type(chunk)
             def file_progress(count,total):
                 self._update(job_id,stage='processing' if cached else 'downloading',bytes=count,total=total or None,transfer={'bytes':count,'total':total or None,'track':1,'tracks':1},
                     percent=min(100,int(count/total*100)) if total else None,
@@ -252,14 +267,21 @@ class VideoDownloads:
             if value.output_format == 'audio' and self.catalog:
                 from .history_preview import remember_audio_cover
                 self._point(job_id)
-                preview_warning = remember_audio_cover(self.catalog, value, temporary if not processed and value.media_kind != 'bilibili-audio' else None)
+                preview_warning = remember_audio_cover(self.catalog, value, temporary if not processed and mime.startswith('video/') and value.media_kind != 'bilibili-audio' else None)
                 self._point(job_id)
-            if processed and mime != 'image/gif':
+            original_music = (value.output_format == 'audio' and value.audio_source == 'music'
+                              and suffix == '.mp3' and not (value.trim_start or value.trim_end))
+            if original_music:
+                from .media_output import validate_original_audio
+                self._update(job_id, stage='processing', percent=None, message='正在校验配乐原文件…')
+                validate_original_audio(temporary, lambda: self._point(job_id))
+                audio_present = True
+            if processed and mime != 'image/gif' and not original_music:
                 from .media_output import trimmed_cues
                 duration = float(bilibili_media.inspect(temporary)['format']['duration'])
                 value.subtitle_cues = trimmed_cues(value.subtitle_cues, value.trim_start, value.trim_start + duration)
                 suffix, mime = ('.m4a', 'audio/mp4') if value.output_format == 'audio' else ('.mp4', 'video/mp4')
-            if not processed and mime != 'image/gif':
+            if not processed and mime != 'image/gif' and not original_music:
                 from .media_output import transform, trimmed_cues
                 converted = directory / (f'.output-{job_id}' + ('.m4a' if value.output_format == 'audio' else '.mp4'))
                 self._update(job_id, stage='processing', percent=None, message='正在提取音频…' if value.output_format == 'audio' else '正在检查并统一为 MP4（H.264/AAC）…')
@@ -279,7 +301,12 @@ class VideoDownloads:
                 if not audio_present:
                     media_warning='文件已保存，但没有音轨；尚未确认原帖是否无声，不能认定完整成功。网页静音不会删除下载音轨。'
             self._update(job_id, stage='processing', percent=None, message='正在校验并准备保存…')
-            filename = (safe(value.page_title or '视频')[:100] + '_' + digest.hexdigest()[:8] if suffix != '.gif' else 'animation_' + digest.hexdigest()[:16]) + suffix
+            title = value.page_title or '视频'
+            if value.output_format == 'audio':
+                from .source_identity import douyin_source
+                if douyin_source(value.canonical_url):
+                    title = ('配乐-' + (value.music_title or title)) if value.audio_source == 'music' else '视频声音-' + title
+            filename = (safe(title)[:100] + '_' + digest.hexdigest()[:8] if suffix != '.gif' else 'animation_' + digest.hexdigest()[:16]) + suffix
             destination = directory / filename
             if destination.resolve().parent != directory.resolve():
                 raise ValueError('视频目标路径无效')
@@ -329,6 +356,8 @@ class VideoDownloads:
             record = {'source_url': value.canonical_url, 'page_title': value.page_title,
                       'file': filename, 'sha256': digest.hexdigest(), 'bytes': received}
             record.update(download_method=value.media_kind, audio_present=audio_present, resolver_warning=value.resolver_warning)
+            if value.output_format == 'audio':
+                record.update(audio_source=value.audio_source, music_id=value.music_id, music_title=value.music_title, music_author=value.music_author)
             if subtitle_file:
                 record.update(subtitle_file=subtitle_file.name, subtitle_source=subtitle_origin)
             sidecar = destination.parent / '_来源记录' / destination.with_suffix('.json').name

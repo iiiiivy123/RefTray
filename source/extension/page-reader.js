@@ -41,6 +41,24 @@ async function pagePayload(tabId, options = {}) {
   return payload;
 }
 async function readPagePayload(tabId, options, current) {
+  if(/(^|\.)(douyin\.com|iesdouyin\.com)$/.test(new URL(current.url).hostname)){
+    await chrome.scripting.executeScript({target:{tabId},world:'MAIN',files:['douyin-identity.js','douyin.js']});
+    let pending=null,issue='抖音作品数据尚未加载。请等作品正常显示后重试；未读取其他推荐内容。';
+    const finish=payload=>({...payload,collection_mode:options.collection_mode||'images',include_images:options.include_images!==false&&!options.md_only,md_only:Boolean(options.md_only),ocr_enabled:Boolean(options.ocr_enabled),comments_requested:Boolean(options.include_comments)});
+    for(let attempt=0;attempt<16;attempt++){
+      await controlPoint();
+      const [{result}={}]=await chrome.scripting.executeScript({target:{tabId},world:'MAIN',args:[current.url],func:expected=>{
+        try{return {payload:CollectorDouyin.extract(expected)};}catch(error){return {error:error.message,pending:error.code==='DOUYIN_LOADING'};}
+      }});
+      if(result?.error&&!result.pending)throw new Error(result.error);
+      if(result?.error)issue=result.error;
+      pending=result?.payload;
+      if(pending&&(!pending._preflightIssue||pending._music&&options.output_format==='audio'&&options.audio_source==='music'))return finish(pending);
+      if(attempt<15)await controlledWait(500);
+    }
+    if(pending)return finish(pending); // Preview exposes missing-video warning; an independent music source stays selectable.
+    throw new Error(issue);
+  }
   if(/\.svg(?:[?#]|$)/i.test(current.url)||/^(www\.)?svglogo\.top$/.test(new URL(current.url).hostname)){
     await chrome.scripting.executeScript({target:{tabId},files:['svg-reader.js']});
     const [{result}]=await chrome.scripting.executeScript({target:{tabId},args:[options],func:options=>{
