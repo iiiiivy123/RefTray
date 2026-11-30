@@ -1,3 +1,17 @@
+# 当前：1.0.12 已发布并完成内置升级；Chrome 仍待重载
+
+2026-11-30，用户授权“你push到github然后更新呢”。正式Release https://github.com/iiiiivy123/RefTray/releases/tag/v1.0.12 已公开、非预发布且为Latest，ID462793444。固定发行源码/main推送/标签a3469b915d843ecf15d53a20c29f3445af745749，后续交接提交不改变发行资产。F:/RefTray/releases/1.0.12六件资产的GitHub state/大小/SHA256逐项匹配，公开最新清单和SHA文件逐字节一致；旧候选与所有历史归档保持。
+
+正式包显式依赖预检、149源码/1859受管文件、编译输入、独立启动退出通过；149产品代码与已实采候选完全一致。此前492项检查及本轮79项发布/架构复验通过。安装器126609198字节，SHA256 273ddf857a6924257a3fd539ad221cb0c4eb572f48a3e414813e6651b57b5134；源码ZIP352项。证据work/release-112/build-verification.json、archive-verification.json、github-published.json。
+
+日常1.0.11的官方MCP检查识别1.0.12后，reftray_install_update完成官方下载/摘要校验/备份/安装/后台重启，持久状态completed，安装日志成功且无需Windows重启。实际后台、磁盘扩展、安装的MCP源码均1.0.12；1859程序文件全部匹配正式payload。独立启动已安装MCP执行status/update_status/check_update三项只读调用均正常，检查返回当前1.0.12、available=false。AI客户端旧MCP连接因升级关闭，仍需客户端重连；独立探针不等于客户端已重连。
+
+原状态已核对保留：2512现存素材大小及mtime未变；528采集、2784素材索引、479任务、1偏好旧行全部存在，配置摘要、素材库/inbox、注册目录与自启保持。20个旧缺失素材另计，未由更新产生。独立备份work/install-112-official，自动更新备份位于F:/LibLib自动化/data/inspiration/updates/1.0.12/backup-1796000580184386200。证据after.json、health-after.json、mcp-after.json。
+
+未完成：Chrome最近配对扩展仍为1.0.11，browser.ready=false；文件虽已更新，实际扩展尚未重载，抖音日常悬浮/弹窗点击实采不能宣称通过。浏览器连接不可用；选择已返回的Chrome窗口被Computer Use拒绝：`Computer Use was not approved to use Google Chrome`。未发送界面输入，未换路径控制Chrome绕过拒绝。用户不在家，不再要求重复确认。恢复合法Chrome控制能力后重载RefTray并核对实际1.0.12，再继续真实页面采集验收；干净Windows安装流程仍待测。
+
+---
+
 # 当前：准备 1.0.12 GitHub 正式发布及内置更新
 
 2026-11-30，用户新授权“你push到github然后更新呢”。从已验证候选准备正式说明包；产品代码不变，原候选归档保留。远端main核实为9e14423，没有新增他人提交。计划核对正式构建和六件资产，推送固定源码并发布，读取公开更新清单后调用RefTray官方MCP更新接口。软件自己核验正式来源、大小及SHA256，备份并交接安装；不再通过Computer Use启动被拒绝的安装器。
