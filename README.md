@@ -1,14 +1,12 @@
 # RefTray · 灵感采集
 
-开发候选 **1.0.12**：[抖音接入说明](docs/releases/release-1.0.12.md)。尚未公开发布；正式下载仍为 1.0.11。
-
 把网页里的图片、图文、视频，保存到自己的文件夹。
 
 RefTray 是 Windows + Chrome 本地素材采集工具。素材保存在你选的目录，图文保存为 Markdown，视频可以提取字幕、文字稿、音频或参考画面。
 
 [下载安装包](https://github.com/iiiiivy123/RefTray/releases) · [使用说明](docs/usage.md) · [首次安装](docs/install.md) · [更新与恢复](docs/update.md) · [English](README_EN.md)
 
-当前版本 **1.0.11**：[下载安装包](https://github.com/iiiiivy123/RefTray/releases/tag/v1.0.11) · [版本说明](docs/releases/release-1.0.11.md)
+当前版本 **1.0.12**：[下载安装包](https://github.com/iiiiivy123/RefTray/releases/tag/v1.0.12) · [版本说明](docs/releases/release-1.0.12.md)
 
 ## 能做什么
 
@@ -35,6 +33,7 @@ RefTray 是 Windows + Chrome 本地素材采集工具。素材保存在你选的
 ## 支持的入口
 
 - **小红书**：单篇笔记、作者主页和具体收藏夹。
+- **抖音**：单个视频与图集；可分别保存视频声音、帖子配乐，图集可用本地 OCR 提取文字。
 - **花瓣、Pinterest**：当前作品和具体画板；花瓣支持画板中的普通与素材采集。
 - **X**：单帖和作者主页；主页批量不包含转帖与引用帖。
 - **B站**：单视频、分 P、视频合集、UP 主投稿、图文和文集。

@@ -1,13 +1,13 @@
 # 版本说明
 
-开发候选 **1.0.12**：[抖音接入说明](release-1.0.12.md)。尚未公开发布；正式下载仍为 1.0.11。
-
 [返回文档](../README.md) · [下载安装包](https://github.com/iiiiivy123/RefTray/releases)
 
-当前版本：[1.0.11](release-1.0.11.md) · [下载安装包](https://github.com/iiiiivy123/RefTray/releases/tag/v1.0.11)。
+当前版本：[1.0.12](release-1.0.12.md) · [下载安装包](https://github.com/iiiiivy123/RefTray/releases/tag/v1.0.12)。
 
 ## 历史版本
 
+- [1.0.11](release-1.0.11.md)
+- [1.0.10](release-1.0.10.md)
 - [1.0.9](release-1.0.9.md)
 - [1.0.1](release-1.0.1.md)
 

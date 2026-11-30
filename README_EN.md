@@ -4,7 +4,7 @@ Save web references to folders on your Windows PC: images, GIFs, Markdown notes,
 
 [Published releases](https://github.com/iiiiivy123/RefTray/releases) · [中文](README.md) · [Installation](docs/install.md) · [MCP setup](docs/mcp.md)
 
-**Version 1.0.9:** [Windows installer and release notes](https://github.com/iiiiivy123/RefTray/releases/tag/v1.0.9). It uses the same capture engine in the Chrome extension and MCP interface.
+**Version 1.0.12:** [Windows installer and release notes](https://github.com/iiiiivy123/RefTray/releases/tag/v1.0.12). It uses the same capture engine in the Chrome extension and MCP interface.
 
 ## Getting started
 
@@ -26,11 +26,11 @@ Windows 10/11 x64 and Chrome 120 or later are required. Load the extension manua
 - Use MCP from a compatible AI client to submit tasks and find saved files.
 - Check for official updates and restore the previous program version while keeping your library and settings.
 
-Adapters cover Xiaohongshu, Huaban, Pinterest, X, Bilibili, YouTube, Instagram, ArtStation, Weibo and supported article pages. Available modes depend on the platform. Logged-in content uses the paired Chrome session; X profile batches should remain in the foreground while collecting.
+Adapters cover Douyin (individual videos and galleries, video audio and post music), Xiaohongshu, Huaban, Pinterest, X, Bilibili, YouTube, Instagram, ArtStation, Weibo and supported article pages. Available modes depend on the platform. Logged-in content uses the paired Chrome session; X profile batches should remain in the foreground while collecting.
 
 ## Updating
 
-From 0.5.48 or earlier, install the full 1.0.9 package over the existing program. If 1.0.0 or an earlier version reports an update source mismatch after the repository rename, install the full 1.0.9 package once. Future updates are available in **Settings → About & updates**. Reload the Chrome extension and refresh work pages after upgrading. Reconnect the AI client's MCP connection when needed.
+From 0.5.48 or earlier, install the full 1.0.12 package over the existing program. If 1.0.0 or an earlier version reports an update source mismatch after the repository rename, install the full 1.0.12 package once. Future updates are available in **Settings → About & updates**. Reload the Chrome extension and refresh work pages after upgrading. Reconnect the AI client's MCP connection when needed.
 
 Your library, settings and saved records are retained. Read the [update guide](docs/update.md) for recovery steps.
 
