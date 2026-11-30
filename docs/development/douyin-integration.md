@@ -37,4 +37,4 @@ P4（本机真实环境）：用户分享链接落地到 Illusion 作品 `771216
 
 使用候选自带 Python、媒体组件运行，清空系统 FFmpeg 路径和覆盖环境变量，断言仅从 payload 导入产品代码。真实 CDN 视频、M4A 视频声音、MP3 配乐均 completed，原文件和来源记录一致；没有借用开发机编码器、没有调用语音模型。证据 `packaged-media.json`，独立媒体检验 `packaged-media-probes.json`。这仍是隔离后台实采，并非已加载扩展的实际点击。
 
-只读 RefTray 状态确认日常后台及配对扩展仍 1.0.11，素材库仍 `F:/LibLib自动化`。没有修改用户素材、设置或日常任务。全部检查通过，正在固定本地源码并按规则封存至 `F:/RefTray/releases/1.0.12-candidate`；归档完成后的固定提交与摘要以归档交付说明和 CURRENT 为准。未安装或公开发布。
+只读 RefTray 状态确认日常后台及配对扩展仍 1.0.11，素材库仍 `F:/LibLib自动化`。没有修改用户素材、设置或日常任务。已封存至 `F:/RefTray/releases/1.0.12-candidate`，固定发行源码 `87e1797ad0adbe15ef584efb5e050b2d35d183dd`，5件资产含352项完整源码ZIP，摘要和ZIP完整性全部通过。源码与运行包比较按Git文本行尾归一化；生成帮助页Windows行尾转换单独确认，正文一致。证据 `archive-verification.json`。本轮候选交付完成，未安装或公开发布。
