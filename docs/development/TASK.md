@@ -1,3 +1,13 @@
+# 当前：1.0.12 扩展已重载，后台与 MCP 连接正常
+
+2026-11-30，用户再次要求Computer Use点击重载。本轮同一Computer Use入口已允许访问Chrome；先辨认日常配置III，在新扩展管理标签页定位RefTray（eebilgkihglmjpnpfmlnikbpkimeblhi）。首次元素点击因缺少坐标几何信息未执行，重新取得窗口截图后点击RefTray卡片重载，界面显示“已重新加载”及1.0.12。没有修改其他扩展或设置。
+
+实际mcp__reftray__reftray_status调用成功：后台release=1.0.12，last_paired_extension.release=1.0.12，browser.ready=true，配对扩展1.0.12，后台空闲，无等待/运行采集任务。旧的Chrome权限阻塞与MCP断连已在本轮解除；不再要求用户重载或重连。证据work/install-112-official/reload-confirmed.json。安装、发布与素材保留证据见下段。
+
+本轮只完成升级生效和连接核对，未把它当作抖音日常悬浮/弹窗完整采集实测；该项与干净Windows流程仍待验收。已打开的作品页使用新版内容脚本前仍需刷新。本机与GitHub交接状态同步，不重建或替换已发布资产。
+
+---
+
 # 当前：1.0.12 已发布并完成内置升级；Chrome 仍待重载
 
 2026-11-30，用户授权“你push到github然后更新呢”。正式Release https://github.com/iiiiivy123/RefTray/releases/tag/v1.0.12 已公开、非预发布且为Latest，ID462793444。固定发行源码/main推送/标签a3469b915d843ecf15d53a20c29f3445af745749，后续交接提交不改变发行资产。F:/RefTray/releases/1.0.12六件资产的GitHub state/大小/SHA256逐项匹配，公开最新清单和SHA文件逐字节一致；旧候选与所有历史归档保持。
